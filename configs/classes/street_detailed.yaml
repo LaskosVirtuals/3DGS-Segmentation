@@ -1,0 +1,38 @@
+# Example class table: copy, edit, and point a dataset config at it with
+#   classes: configs/classes/street_detailed.yaml
+# (or paste the list under `classes:` in the config itself). Fields per class:
+#   name     letters, digits, _ and -; used in file names (<prefix>_<name>.ply)
+#   prompts  SAM 3 text prompts: short nouns work best ("bench", "bus stop"); adjectives
+#            ("old tree", "damaged facade") mostly do not change what SAM 3 finds
+#   color    optional, RGB 0..1, 0..255 or "#rrggbb" (otherwise picked from a palette)
+#   strip    optional, hidden by the viewer's "Hide" button
+#   sky      optional, hidden in top-down overview renders
+# Classes compete per Gaussian (argmax): a prompt in two classes splits its votes between
+# them, so keep each prompt in one class. On a tie the class listed first wins.
+# Adding prompts later is cheap: masks_real.py / virtual_views.py run only the new ones.
+# Thin objects (poles, signs, cables) are few Gaussians; check them in the viewer.
+# Tried on six Kuuro_003 views only (pipeline check), not evaluated as a class set.
+- name: tree
+  prompts: [tree]
+  color: [0.10, 0.60, 0.15]
+  strip: true
+- name: low_vegetation
+  prompts: [bush, hedge, grass]
+  color: [0.55, 0.85, 0.30]
+- name: vehicle
+  prompts: [car, van, bus, truck, trailer]
+  color: [0.95, 0.15, 0.10]
+  strip: true
+- name: street_furniture
+  prompts: [bench, bollard, traffic sign, street lamp, fence]
+  color: [0.56, 0.27, 0.68]
+- name: sky
+  prompts: [sky]
+  color: [0.35, 0.65, 1.00]
+  sky: true
+- name: ground
+  prompts: [road, pavement, sidewalk, ground, parking lot, gravel, soil]
+  color: [0.80, 0.70, 0.45]
+- name: building
+  prompts: [building, house, facade, wall, roof, window, door]
+  color: [0.95, 0.55, 0.10]

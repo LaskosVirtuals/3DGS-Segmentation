@@ -1,0 +1,21 @@
+# The five default classes with the aerial prompts tested on Maunula (configs/example_aerial.yaml):
+# SAM 3 finds single trees from the air but misses canopy, lawns and roads with street prompts.
+classes:
+  - name: vegetation
+    prompts: [tree, trees, forest, bush, hedge, grass, lawn]
+    color: [0.10, 0.70, 0.15]
+    strip: true
+  - name: vehicle
+    prompts: [car, van, bus, truck, trailer, excavator]
+    color: [0.95, 0.15, 0.10]
+    strip: true
+  - name: sky
+    prompts: [sky]
+    color: [0.35, 0.65, 1.00]
+    sky: true
+  - name: ground
+    prompts: [road, street, pavement, sidewalk, parking lot, ground, gravel, soil, sand, dirt, construction site]
+    color: [0.80, 0.70, 0.45]
+  - name: building
+    prompts: [building, house, roof, facade, wall]
+    color: [0.95, 0.55, 0.10]

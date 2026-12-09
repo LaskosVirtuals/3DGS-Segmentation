@@ -1,0 +1,13 @@
+helsinki-3dgs-seg
+Copyright 2026 Laskos Virtuals Oy
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes third-party software:
+
+- PlayCanvas engine and camera controls (viewer/lib), MIT License,
+  see viewer/lib/PLAYCANVAS_LICENSE.txt.
+
+Libraries and models that are installed separately (gsplat, PyTorch, SAM 3 and
+others) are not part of this repository and keep their own licences; the README
+lists them. The SAM 3 code and model weights are under Meta's SAM License.

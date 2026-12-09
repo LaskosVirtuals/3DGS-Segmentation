@@ -1,0 +1,10 @@
+# Example: street-level capture, with the images and the COLMAP model the splat was trained from.
+# Copy this file and set the paths (forward slashes work on Windows). Run the scripts from the
+# repository folder. With only `ply`, `out` and `sam3_checkpoint` set, the virtual-view route
+# works (scripts/virtual_views.py); `sparse` and `images` are needed for the real-image route.
+ply: D:/data/my_scene/splat.ply              # the trained 3DGS splat
+sparse: D:/data/my_scene/sparse              # COLMAP model, in the same frame as the PLY
+images: D:/data/my_scene/images              # the training images
+ignore_masks: D:/data/my_scene/masks         # optional: black = ignore (people)
+out: D:/data/my_scene/segmentation           # results are written here (several GB)
+sam3_checkpoint: models/sam3.pt              # the SAM 3 checkpoint from Meta

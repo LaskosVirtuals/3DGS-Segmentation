@@ -1,0 +1,25 @@
+# Example: drone obliques aligned in RealityScan (the Maunula trial used this layout).
+# Copy this file and set the paths (forward slashes work on Windows). Run the scripts from the
+# repository folder.
+ply: D:/data/my_area/splat.ply                       # the trained 3DGS splat
+rs_csv: D:/data/my_area/images/parameters.csv        # RealityScan camera export
+rs_sparse: D:/data/my_area/images/sparse.ply         # RealityScan sparse point cloud
+rs_images: D:/data/my_area/images                    # the photos
+rs_long_side: 1920
+out: D:/data/my_area/segmentation                    # results are written here (several GB)
+# written by scripts/import_realityscan.py (keep them under `out`):
+cameras_json: D:/data/my_area/segmentation/rs_import/cameras.json
+images: D:/data/my_area/segmentation/images_undist
+sam3_checkpoint: models/sam3.pt                      # the SAM 3 checkpoint from Meta
+# Aerial obliques: SAM 3 finds single trees but misses canopy and roads with the street
+# prompts, so this config adds area-type prompts. Portrait frames are split into 2 tiles.
+sam3_tiles: 0
+# The Maunula deliverable used run_lift.py --min-cover 0.03 (default 0.1): distant forest gets
+# only 4-10 % masked weight (SAM 3 masks it sparsely) but 84 % of that says vegetation.
+# Unknown 10.5 -> 3.1 %, held-out 2D unchanged (mIoU 91.16 vs 91.15).
+prompts:
+  vegetation: [tree, trees, forest, bush, hedge, grass, lawn]
+  vehicle: [car, van, bus, truck, trailer, excavator]
+  sky: [sky]
+  ground: [road, street, pavement, sidewalk, parking lot, ground, gravel, soil, sand, dirt, construction site]
+  building: [building, house, roof, facade, wall]

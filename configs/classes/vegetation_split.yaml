@@ -1,0 +1,30 @@
+# Trees, bushes and grass as separate classes, plus the four other default classes.
+# Prompts follow configs/example_aerial.yaml (aerial area prompts included); see street_detailed.yaml
+# for the field descriptions. strip = hidden by the viewer's "Hide" button.
+classes:
+  - name: trees
+    prompts: [tree, trees, forest]
+    color: [0.05, 0.45, 0.10]
+    strip: true
+  - name: bushes_hedges
+    prompts: [bush, hedge, shrub]
+    color: [0.45, 0.75, 0.15]
+    strip: true
+  - name: grass
+    prompts: [grass, lawn]
+    color: [0.70, 0.90, 0.40]
+    strip: true
+  - name: vehicle
+    prompts: [car, van, bus, truck, trailer, excavator]
+    color: [0.95, 0.15, 0.10]
+    strip: true
+  - name: sky
+    prompts: [sky]
+    color: [0.35, 0.65, 1.00]
+    sky: true
+  - name: ground
+    prompts: [road, street, pavement, sidewalk, parking lot, ground, gravel, soil, sand, dirt, construction site]
+    color: [0.80, 0.70, 0.45]
+  - name: building
+    prompts: [building, house, roof, facade, wall]
+    color: [0.95, 0.55, 0.10]

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Splat class viewer</title>
+<style>
+  :root { --bg: #162024; --sheet: #1c282d; --ink: #dde5e2; --muted: #93a19f; --rule: rgba(147, 161, 159, 0.3); --mag: #e0619f; --mag-ink: #1a0b13; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
+  body { display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+  form { width: 100%; max-width: 320px; background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--mag);
+    border-radius: 3px; padding: 20px 20px 18px; box-sizing: border-box; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 14px; }
+  label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+  input { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 8px 10px; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--mag); outline-offset: 1px; }
+  button { margin-top: 12px; width: 100%; font: inherit; font-weight: 600; color: var(--mag-ink); background: var(--mag); border: 0;
+    border-radius: 3px; padding: 9px 10px; cursor: pointer; }
+  #wrong { color: var(--mag); font-size: 13px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <h1 id="h">Splat class viewer</h1>
+  <label for="p" id="l">Password</label>
+  <input id="p" name="password" type="password" autocomplete="current-password" autofocus required>
+  <p id="wrong" hidden>That password is not right. Try again.</p>
+  <button id="b">Open the viewer</button>
+</form>
+<script>
+  const fi = (navigator.language || '').toLowerCase().startsWith('fi');
+  const wrong = document.getElementById('wrong');
+  if (fi) {
+    document.documentElement.lang = 'fi';
+    document.getElementById('h').textContent = 'Splat-luokkien katselu';
+    document.getElementById('l').textContent = 'Salasana';
+    document.getElementById('b').textContent = 'Avaa katselu';
+    wrong.textContent = 'Salasana ei ole oikea. Yritä uudelleen.';
+  }
+  wrong.hidden = !new URLSearchParams(location.search).has('wrong');
+</script>
+</body>
+</html>

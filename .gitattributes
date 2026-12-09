@@ -1,0 +1,2 @@
+# Batch files keep Windows line endings (cmd misreads labels in LF files).
+*.bat -text

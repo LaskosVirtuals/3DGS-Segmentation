@@ -1,0 +1,67 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+
+# Local app state and logs
+app_data/
+*.log
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Splats and point clouds
+*.ply
+*.spz
+*.sog
+*.splat
+*.compressed.ply
+*.licht
+*.las
+*.laz
+
+# Source imagery and masks (may show unanonymised faces and plates)
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.exr
+*.npy
+*.npz
+
+# Editors and OS
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Viewer password (read by scripts/publish_viewer.py) and the SAM 3 clone of the setup
+password.txt
+third_party/
+tools/node/
+
+# Screenshots of the README are the only images kept in git
+!docs/img/*.png
+!docs/img/*.jpg

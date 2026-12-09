@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splat class viewer</title>
+<style>
+  /* Night survey chart, same family as the pipeline UI (app/static/style.css): slate sheet, magenta = the object
+     you are on. Bahnschrift is the Windows DIN face, installed locally. */
+  :root {
+    --bg: #162024; --sheet: rgba(28, 40, 45, 0.94); --ink: #dde5e2; --muted: #93a19f; --rule: rgba(147, 161, 159, 0.22);
+    --mag: #e0619f; --mag-ink: #1a0b13; --btn: rgba(221, 229, 226, 0.07);
+    color-scheme: dark;
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.4 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #panel { position: absolute; top: 14px; left: 14px; width: 290px; max-height: calc(100% - 28px); overflow: auto; background: var(--sheet);
+    border: 1px solid var(--rule); border-left: 3px solid var(--mag); border-radius: 3px; padding: 14px 16px 12px; backdrop-filter: blur(8px); }
+  h1 { font-size: 21px; line-height: 1.1; margin: 0 0 3px; font-weight: 700; font-stretch: 87.5%; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+  section { border-top: 1px solid var(--rule); padding: 9px 0 7px; }
+  .row { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; user-select: none; }
+  .row input { margin: 0; accent-color: var(--mag); }
+  .sw { width: 12px; height: 12px; border-radius: 1px; flex: none; }
+  .name { flex: 1; }
+  .count { color: var(--muted); font-size: 12px; }
+  .state { color: var(--muted); font-size: 11px; width: 48px; text-align: right; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { background: var(--btn); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; padding: 5px 9px;
+    font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  button:disabled { opacity: .4; cursor: default; border-color: var(--rule); }
+  :focus-visible { outline: 2px solid var(--mag); outline-offset: 2px; }
+  .crow { display: grid; grid-template-columns: 12px 1fr auto 46px 28px 28px; align-items: center; gap: 7px; padding: 3px 0; }
+  .crow .n { font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; text-align: right; }
+  .crow .at { color: var(--mag); font-size: 12px; text-align: right; }
+  .crow button { padding: 2px 0; font-size: 11px; }
+  #runsBox { border-top: 0; padding-top: 0; margin-bottom: 6px; }
+  .rrow { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; width: 100%; text-align: left; margin: 0 0 4px;
+    padding: 6px 8px; background: transparent; border-color: transparent; border-left: 3px solid transparent; }
+  .rrow b { display: block; font-weight: 600; font-size: 14px; }
+  .rrow small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; margin-top: 1px; }
+  .rrow .key { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center;
+    font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .rrow.on { border-color: var(--rule); border-left-color: var(--mag); background: var(--btn); }
+  .rrow.on .key { background: var(--mag); border-color: var(--mag); color: var(--mag-ink); }
+  .speed { display: flex; align-items: center; gap: 8px; }
+  .speed input { flex: 1; min-width: 0; accent-color: var(--mag); }
+  .speed output { width: 40px; text-align: right; color: var(--muted); font-size: 12px; }
+  details { border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 4px; }
+  summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; font-size: 12px; }
+  dt { color: var(--ink); white-space: nowrap; } dd { margin: 0; color: var(--muted); }
+  #loader { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; min-width: 280px; max-width: calc(100% - 24px);
+    box-sizing: border-box; background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 10px 14px 12px;
+    font-size: 13px; pointer-events: none; }
+  #loader .bar { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--btn); overflow: hidden; }
+  #loader i { display: block; height: 100%; width: 0; background: var(--mag); transition: width .25s linear; }
+  #loader.failed i { background: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { #loader i { transition: none; } }
+  #head { display: flex; align-items: flex-start; gap: 10px; }
+  #head h1 { flex: 1; min-width: 0; }
+  #menuToggle { flex: none; padding: 4px 9px; font-size: 12px; }
+  #panel.closed { width: auto; max-width: 290px; padding: 9px 10px 9px 14px; overflow: visible; }
+  #panel.closed > :not(#head) { display: none; }
+  #panel.closed #head { align-items: center; }
+  #panel.closed h1 { font-size: 15px; margin: 0; }
+  @media (max-width: 600px) { #menuToggle { padding: 9px 14px; font-size: 14px; } #panel.closed { max-width: none; } }
+  @media (max-width: 600px) { #loader { bottom: auto; top: 12px; } }
+  @media (max-width: 600px) { #panel { left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 55%; } }
+</style>
+<script type="importmap">{ "imports": { "playcanvas": "./lib/playcanvas.min.mjs" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loader" role="status" hidden><div id="loaderText"></div><div class="bar"><i id="loaderBar"></i></div></div>
+<div id="panel">
+  <div id="head"><h1 id="title">Splat classes</h1><button id="menuToggle" aria-controls="panel" aria-expanded="true">Hide</button></div>
+  <div class="sub" id="subtitle">loading…</div>
+  <section id="runsBox" hidden>
+    <h2 data-t="output">Output</h2>
+    <div id="runs"></div>
+  </section>
+  <div id="layers"></div>
+  <section id="countsBox" hidden>
+    <h2 data-t="counted">Objects counted</h2>
+    <div id="counts"></div>
+    <label class="row"><input type="checkbox" id="showBoxes"><span class="name" data-t="boxes">Show boxes</span></label>
+  </section>
+  <section>
+    <label class="row"><input type="checkbox" id="colorMode"><span class="name" data-t="colour">Colour by class</span></label>
+    <label class="row" id="camsRow" hidden><input type="checkbox" id="showCams"><span class="name" data-t="cams">Show cameras</span><span class="count" id="camsCount"></span></label>
+    <label class="speed" id="camSizeRow" hidden><span data-t="camSize">Camera size</span><input type="range" id="camSize" min="0" max="1" step="0.01" value="0.5"></label>
+    <label class="speed"><span data-t="speed">Move speed</span><input type="range" id="speed" min="0" max="1" step="0.001"><output id="speedValue"></output></label>
+  </section>
+  <section class="btns">
+    <button id="all" data-t="all">All on</button>
+    <button id="none" data-t="none">All off</button>
+    <button id="noVeg" hidden>Hide</button>
+    <button id="home" data-t="home">Reset view</button>
+  </section>
+  <details id="help"><summary data-t="controls">Controls</summary>
+    <dl id="keys"><dt>W A S D, Q E</dt><dd>move</dd><dt>Wheel</dt><dd>forward / back</dd><dt>Right button + wheel</dt><dd>move speed</dd><dt>Shift / Ctrl</dt><dd>fast / slow</dd>
+      <dt>Drag</dt><dd>orbit about the orbit point</dd><dt>Right double-click</dt><dd>set the orbit point</dd><dt>Right-drag</dt><dd>look around</dd>
+      <dt>Shift + drag, middle button</dt><dd>pan</dd><dt>Alt + wheel</dt><dd>zoom</dd><dt>M</dt><dd>hide / show the menu</dd><dt>1 to 9</dt><dd>switch output (comparison)</dd></dl>
+  </details>
+</div>
+<script type="module" src="./viewer.mjs"></script>
+</body>
+</html>
